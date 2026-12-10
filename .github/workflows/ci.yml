@@ -58,8 +58,6 @@ jobs:
   android-apk:
     name: Build debug APK
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -73,7 +71,6 @@ jobs:
       - name: Set up Android SDK
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
           echo "--- platforms ---"; ls "$ANDROID_HOME/platforms" 2>/dev/null || true
           echo "--- build-tools ---"; ls "$ANDROID_HOME/build-tools" 2>/dev/null || true
           SDKM=""
@@ -82,7 +79,6 @@ jobs:
                    "$ANDROID_HOME/cmdline-tools/bin/sdkmanager"; do
             if [ -x "$p" ]; then SDKM="$p"; break; fi
           done
-          echo "sdkmanager=$SDKM"
           if [ -n "$SDKM" ]; then
             yes | "$SDKM" --licenses >/dev/null 2>&1 || true
             "$SDKM" --install "platforms;android-35" "build-tools;35.0.0" >/dev/null 2>&1 || true
@@ -96,49 +92,19 @@ jobs:
           gradle --version
 
       - name: Build debug APK
-        id: apk
-        continue-on-error: true
         run: |
-          LOG="$RUNNER_TEMP/gradle-build.log"
-          echo "=== gradle :app:assembleDebug ===" > "$LOG"
           set -o pipefail
-          gradle --no-daemon --stacktrace :app:assembleDebug >> "$LOG" 2>&1
-          echo "exit=$?"
+          gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
 
-      - name: Publish build log as a tag
+      - name: Upload build log
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          LOG="$RUNNER_TEMP/gradle-build.log"
-          if [ ! -s "$LOG" ]; then
-            echo "no build log to publish"
-            exit 0
-          fi
-          TAG="ci-log-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          git checkout --detach "$GITHUB_SHA" >/dev/null 2>&1 || true
-          mkdir -p .ci-logs
-          cp "$LOG" ".ci-logs/gradle-build.log"
-          git add .ci-logs
-          git -c user.name="Go2D CI" -c user.email="ci@go2d.local" \
-            commit -q -m "ci: gradle build log [skip ci]"
-          git push -q --force \
-            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            "HEAD:refs/tags/${TAG}"
-          echo "published tag ${TAG}"
-
-      - name: Report build result
-        if: always()
-        run: |
-          if [ "${{ steps.apk.outcome }}" = "success" ]; then
-            echo "Gradle build succeeded"
-            exit 0
-          fi
-          echo "::error::Gradle :app:assembleDebug failed (see the 'gradle-build-log' check run for the full log)"
-          exit 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: ${{ runner.temp }}/gradle-build.log
+          if-no-files-found: ignore
 
       - name: Upload APK
-        if: steps.apk.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: go2d-debug-apk
