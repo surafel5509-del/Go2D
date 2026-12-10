@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="editor_background">#12141B</color>
+    <color name="editor_surface">#1B1E28</color>
+    <color name="editor_accent">#3D5AFE</color>
+    <color name="editor_on_surface">#E8EAEF</color>
+</resources>

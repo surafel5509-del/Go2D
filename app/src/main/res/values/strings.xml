@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Go2D Studio</string>
+    <string name="title_editor">Scene Editor</string>
+    <string name="title_play">Play</string>
+    <string name="scene_tree">Scene hierarchy</string>
+</resources>

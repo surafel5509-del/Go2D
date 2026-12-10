@@ -1,0 +1,45 @@
+# Go2D - Android 2D Game Engine
+# --------------------------------
+# Build output
+/build
+/app/build
+/core/build
+/engine/build
+/tools/build
+/studio/build
+*/build/
+.gradle/
+.local/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Android
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+*.ipr
+*.iws
+.DS_Store
+ Thumbs.db
+
+# Go2D generated data
+.go2d/
+*.go2d.tmp
+build-logs/
+export/
+
+# Kotlin
+.kotlin/
+.kotlin_server/
+kotlin-native*
+
+# OS
+.DS_Store
