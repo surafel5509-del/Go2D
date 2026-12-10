@@ -184,7 +184,7 @@ class EditorActivity : AppCompatActivity() {
     private fun updateInspector() {
         val node = state.selectedNode
         inspector.text = if (node == null) {
-            "No selection — tap a node in the scene tree"
+            "No selection — tap a node in the viewport or the scene tree"
         } else {
             val pos = node.transform.position
             "id=${node.id}  name=${node.name}  " +

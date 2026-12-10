@@ -98,10 +98,14 @@ class PlayActivity : AppCompatActivity() {
         if (inputMap.isDown(inputState, "right")) fx += MOVE_FORCE
         if (fx != 0f) body.applyForce(com.go2d.core.math.Vector2(fx, 0f))
 
-        if (inputMap.isPressed(inputState, "jump") && body.position.y < GROUND_LIMIT) {
+        if (inputMap.isPressed(inputState, "jump") && isGrounded(body)) {
             body.applyLinearImpulse(com.go2d.core.math.Vector2(0f, JUMP_IMPULSE))
         }
     }
+
+    /** True while the body is resting on (or very near) the ground. */
+    private fun isGrounded(body: com.go2d.engine.physics.Body): Boolean =
+        body.position.y < GROUND_LIMIT && kotlin.math.abs(body.linearVelocity.y) < 1.5f
 
     private fun playerBody(): com.go2d.engine.physics.Body? {
         val node = state.activeScene.root.findByName("Player") ?: return null
@@ -118,13 +122,13 @@ class PlayActivity : AppCompatActivity() {
         KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 83
         KeyEvent.KEYCODE_SPACE -> 32
         KeyEvent.KEYCODE_ENTER -> 13
-        KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BACK -> 27
+        KeyEvent.KEYCODE_ESCAPE -> 27
         else -> null
     }
 
     private companion object {
         const val MOVE_FORCE = 240f
         const val JUMP_IMPULSE = 90f
-        const val GROUND_LIMIT = 4f
+        const val GROUND_LIMIT = 12f
     }
 }
