@@ -56,6 +56,7 @@ class EditorActivity : AppCompatActivity() {
         state.onSelectionChanged = {
             tree.submit(state.activeScene.root, state.selectedNodeId)
             updateInspector()
+            overlay.invalidate()
             viewport.requestSceneRedraw()
         }
 

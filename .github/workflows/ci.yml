@@ -130,13 +130,16 @@ jobs:
             echo "::notice::asset-entries=$(unzip -l "$APK" 2>/dev/null | grep -c 'assets/')"
             echo "::notice::dex-entries=$(unzip -l "$APK" 2>/dev/null | grep -c '\.dex')"
             "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml 2>/dev/null \
-              | grep -E "E: activity|A: android:name|A: android:exported" | head -12 \
+              | grep -E "E: activity|android:name|android:exported" | head -16 \
               | sed 's/^/::notice::/'
 
             # Confirm the rewritten renderer classes are inside the dex.
-            unzip -p "$APK" classes.dex 2>/dev/null | strings \
+            unzip -p "$APK" 'classes*.dex' 2>/dev/null | strings \
               | grep -c "com/go2d/studio/render/GlDrawCallBinder" \
               | sed 's/^/::notice::binder-class-hits=/'
+            unzip -p "$APK" 'classes*.dex' 2>/dev/null | strings \
+              | grep -c "com/go2d/studio/editor/EditorActivity" \
+              | sed 's/^/::notice::editor-activity-hits=/'
           fi
 
       - name: Upload APK
