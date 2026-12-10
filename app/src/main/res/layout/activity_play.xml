@@ -13,6 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
         android:padding="12dp"
-        android:textColor="#80FFFFFF"
-        android:text="Play mode — arrow keys / WASD to move the camera" />
+        android:textColor="#99FFFFFF"
+        android:text="Play mode — WASD / arrow keys to move the player"
+        android:textSize="12sp" />
 </FrameLayout>

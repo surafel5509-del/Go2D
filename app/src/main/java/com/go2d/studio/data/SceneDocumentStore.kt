@@ -5,16 +5,15 @@ import com.go2d.core.json.Json
 import com.go2d.core.util.Logger
 import com.go2d.engine.scene.Scene
 import com.go2d.engine.scene.SceneSerializer
-import com.go2d.studio.model.EditorState
 import java.io.File
 
 /**
- * Loads and saves `.go2d.scene` / `.go2d.prefab` documents. All file IO runs
- * off the main thread by contract (callers use a coroutine dispatcher).
+ * Loads and saves `.go2d.scene` / `.go2d.prefab` documents. All file IO is
+ * expected to run off the main thread (callers use a background dispatcher).
  */
 class SceneDocumentStore(private val context: Context) {
 
-    private val recentsDir: File
+    private val scenesDir: File
         get() = File(context.filesDir, "scenes").apply { mkdirs() }
 
     fun save(scene: Scene, file: File): Boolean {
@@ -32,9 +31,7 @@ class SceneDocumentStore(private val context: Context) {
 
     fun load(file: File): Scene? {
         return try {
-            val text = file.readText()
-            val obj = Json.parseObject(text)
-            val scene = SceneSerializer.deserializeScene(obj)
+            val scene = SceneSerializer.deserializeScene(Json.parseObject(file.readText()))
             Logger.d(TAG, "Loaded ${file.name}: ${scene.root.descendants().size} nodes")
             scene
         } catch (t: Throwable) {
@@ -43,15 +40,46 @@ class SceneDocumentStore(private val context: Context) {
         }
     }
 
-    fun loadOrCreate(name: String): Scene = Scene(name)
+    /** Loads a scene bundled in the APK's `assets/` folder. */
+    fun loadFromAssets(path: String): Scene? {
+        return try {
+            val text = context.assets.open(path).bufferedReader().use { it.readText() }
+            val scene = SceneSerializer.deserializeScene(Json.parseObject(text))
+            Logger.d(TAG, "Loaded bundled asset $path: ${scene.root.descendants().size} nodes")
+            scene
+        } catch (t: Throwable) {
+            Logger.e(TAG, "Failed to load bundled asset $path", t)
+            null
+        }
+    }
 
-    fun newSceneFile(name: String): File = File(recentsDir, "$name.go2d.scene")
+    /** Copies the bundled sample scenes into internal storage on first run. */
+    fun ensureBundledScenes(): List<File> {
+        val out = ArrayList<File>()
+        try {
+            val names = context.assets.list("scenes")?.toList() ?: emptyList()
+            for (name in names) {
+                if (!name.endsWith(".go2d.scene")) continue
+                val target = File(scenesDir, name)
+                if (!target.exists()) {
+                    context.assets.open("scenes/$name").use { input ->
+                        target.outputStream().use { input.copyTo(it) }
+                    }
+                }
+                out.add(target)
+            }
+        } catch (t: Throwable) {
+            Logger.e(TAG, "Failed to unpack bundled scenes", t)
+        }
+        return out
+    }
+
+    fun newSceneFile(name: String): File = File(scenesDir, "$name.go2d.scene")
 
     fun listScenes(): List<File> =
-        recentsDir.listFiles { f -> f.name.endsWith(".go2d.scene") }?.sortedBy { it.name } ?: emptyList()
-
-    fun exportScene(state: EditorState, target: File): Boolean =
-        save(state.activeScene, target)
+        scenesDir.listFiles { f -> f.name.endsWith(".go2d.scene") }
+            ?.sortedBy { it.name }
+            ?: emptyList()
 
     companion object {
         private const val TAG = "SceneDocumentStore"

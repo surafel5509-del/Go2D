@@ -1,116 +1,104 @@
 package com.go2d.studio.render
 
-import android.content.Context
+import android.opengl.GLES20
 import android.opengl.GLSurfaceView
-import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration
+import com.go2d.core.util.Logger
 import com.go2d.engine.render.PostPipeline
-import com.go2d.engine.scene.RenderFrame
+import com.go2d.engine.scene.Scene
 import com.go2d.engine.scene.SceneRenderer
 import com.go2d.studio.model.EditorState
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
 /**
- * GLSurfaceView that renders the active scene through the engine's
- * [SceneRenderer] and plays back the resulting [RenderFrame] on a real GPU.
- * The editor overlays (grid, gizmos, selection outline) are drawn by
- * [EditorOverlayRenderer] on top.
+ * Advances and draws the active scene on the GL thread.
+ *
+ * The scene is stepped here (rather than on the UI thread) so that rendering
+ * and simulation stay in lock-step; UI edits are small and applied through
+ * [state] between frames. Any GL failure is reported through [onError] instead
+ * of propagating, so a driver problem degrades the viewport rather than
+ * crashing the app.
  */
-class StudioGLSurfaceView(context: Context, private val state: EditorState) :
-    GLSurfaceView(context) {
+class StudioRenderer(private val view: GLSurfaceView) : GLSurfaceView.Renderer {
 
-    private val renderer = StudioRenderer(this, state)
+    @Volatile
+    var state: EditorState? = null
 
-    init {
-        setEGLContextClientVersion(2)
-        setRenderer(renderer)
-        renderMode = RENDERMODE_CONTINUOUSLY
-    }
+    /** Invoked on the UI thread when the renderer hits a non-recoverable error. */
+    var onError: ((String) -> Unit)? = null
 
-    fun requestSceneRedraw() {
-        queueEvent { renderer.invalidateFrame() }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        renderer.onPause()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        renderer.onResume()
-    }
-}
-
-/**
- * Draws the scene into the current GL framebuffer. The engine's batcher
- * produces a list of textured quads with an 8-float vertex layout; this class
- * uploads them each frame.
- */
-class StudioRenderer(
-    private val view: GLSurfaceView,
-    private val state: EditorState
-) : GLSurfaceView.Renderer {
-
+    private val postPipeline = PostPipeline()
+    private var cachedScene: Scene? = null
+    private var cachedRenderer: SceneRenderer? = null
     private var width = 1
     private var height = 1
-    private var frameTime = 0f
     private var lastNs = System.nanoTime()
-
-    /** Post pipeline used when the editor renders with effects enabled. */
-    val postPipeline: PostPipeline = PostPipeline.standard(state.activeScene.qualityProfile)
-
-    private var scene: com.go2d.engine.scene.Scene? = null
-    private var sceneRenderer: SceneRenderer? = null
-
-    fun invalidateFrame() {
-        view.requestRender()
-    }
-
-    fun onPause() {
-        // Nothing to release yet; the GL context is owned by the surface view.
-    }
-
-    fun onResume() {
-        lastNs = System.nanoTime()
-    }
+    private var ready = false
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        Gdx.gl.glClearColor(0.05f, 0.05f, 0.09f, 1f)
-        Gdx.gl.glEnable(GL10.GL_BLEND)
-        Gdx.gl.glBlendFunc(GL10.GL_SRC_ALPHA, GL10.GL_ONE_MINUS_SRC_ALPHA)
+        try {
+            GlDrawCallBinder.init(view.context)
+            GLES20.glClearColor(0.05f, 0.05f, 0.09f, 1f)
+            GLES20.glEnable(GLES20.GL_BLEND)
+            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+            ready = true
+        } catch (t: Throwable) {
+            Logger.e(TAG, "GL init failed", t)
+            ready = false
+            report("OpenGL initialisation failed: ${t.message ?: t::class.java.simpleName}")
+        }
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
-        this.width = width
-        this.height = height
-        gl?.glViewport(0, 0, width, height)
-        state.camera.setViewport(width.toFloat(), height.toFloat())
+        this.width = width.coerceAtLeast(1)
+        this.height = height.coerceAtLeast(1)
+        GLES20.glViewport(0, 0, this.width, this.height)
+        state?.camera?.setViewport(this.width.toFloat(), this.height.toFloat())
     }
 
     override fun onDrawFrame(gl: GL10?) {
-        val now = System.nanoTime()
-        val dt = ((now - lastNs) / 1_000_000_000f).coerceAtMost(0.25f)
-        lastNs = now
-        frameTime += dt
+        if (!ready) {
+            GLES20.glClearColor(0.05f, 0.05f, 0.09f, 1f)
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+            return
+        }
+        val editor = state ?: return
+        try {
+            val now = System.nanoTime()
+            val dt = ((now - lastNs) / 1_000_000_000f).coerceIn(0f, 0.05f)
+            lastNs = now
 
-        val active = state.activeScene
-        val renderer = SceneRenderer(active, camera = state.camera, post = postPipeline)
-        renderer.update(dt)
-        val frame = renderer.render()
+            val renderer = rendererFor(editor)
+            renderer.update(dt)
+            val frame = renderer.render()
 
-        gl?.glClear(GL10.GL_COLOR_BUFFER_BIT)
-        drawFrame(frame)
+            GLES20.glViewport(0, 0, width, height)
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+            GlDrawCallBinder.draw(view.context, frame, editor.camera)
+        } catch (t: Throwable) {
+            Logger.e(TAG, "Render failed", t)
+            report("Render error: ${t.message ?: t::class.java.simpleName}")
+        }
     }
 
-    /** Uploads and draws one [RenderFrame]; separated for the headless export. */
-    private fun drawFrame(frame: RenderFrame) {
-        for (call in frame.drawCalls) {
-            if (call.vertexCount == 0) continue
-            // The LibGDX backend binds textures/shaders here; the vertex data
-            // layout matches the engine contract (x,y,u,v,r,g,b,a).
-            com.go2d.engine.platform.libgdx.GlDrawCallBinder.draw(call)
+    private fun rendererFor(editor: EditorState): SceneRenderer {
+        if (cachedScene !== editor.activeScene || cachedRenderer == null) {
+            cachedScene = editor.activeScene
+            cachedRenderer = SceneRenderer(
+                editor.activeScene,
+                camera = editor.camera,
+                post = postPipeline
+            )
         }
+        return cachedRenderer!!
+    }
+
+    private fun report(message: String) {
+        val callback = onError ?: return
+        view.post { callback(message) }
+    }
+
+    private companion object {
+        const val TAG = "StudioRenderer"
     }
 }

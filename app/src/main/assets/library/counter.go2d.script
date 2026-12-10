@@ -1,0 +1,48 @@
+{
+  "id": "sample",
+  "name": "Counter",
+  "description": "",
+  "version": 1,
+  "author": "",
+  "category": "Custom",
+  "thumbnailColor": -11549705,
+  "sandboxed": true,
+  "nodes": [
+    {
+      "id": "update",
+      "defId": "event.Update",
+      "x": 0,
+      "y": 0,
+      "enabled": true,
+      "comment": "",
+      "params": [],
+      "inputValues": []
+    },
+    {
+      "id": "inc",
+      "defId": "var.Increment",
+      "x": 0,
+      "y": 0,
+      "enabled": true,
+      "comment": "",
+      "params": [],
+      "inputValues": [
+        {
+          "name": "name",
+          "value": "ticks"
+        }
+      ]
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "fromNode": "update",
+      "fromPort": "execOut",
+      "toNode": "inc",
+      "toPort": "execIn",
+      "isExecution": true
+    }
+  ],
+  "variables": []
+}

@@ -1,0 +1,287 @@
+{
+  "format": "go2d.scene",
+  "version": 2,
+  "name": "Sample Level",
+  "author": "Go2D",
+  "description": "Starter scene produced by the Go2D asset generator.",
+  "backgroundColor": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.09000000357627869,
+    1
+  ],
+  "timeScale": 1,
+  "gravityX": 0,
+  "gravityY": -20,
+  "qualityProfile": "medium",
+  "mainCameraId": -1,
+  "tags": [],
+  "physics": {
+    "gravityX": 0,
+    "gravityY": -9.8100004196167,
+    "iterations": 8,
+    "positionIterations": 3,
+    "timeStep": 0.01666666753590107,
+    "subStepping": false,
+    "sleeping": true
+  },
+  "root": {
+    "id": 1,
+    "name": "root",
+    "active": true,
+    "layer": 0,
+    "prefabSource": "",
+    "prefabInstance": false,
+    "editorOnly": false,
+    "tags": "",
+    "components": [],
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "pivotX": 0,
+      "pivotY": 0
+    },
+    "children": [
+      {
+        "id": 2,
+        "name": "Ground",
+        "active": true,
+        "layer": 0,
+        "prefabSource": "",
+        "prefabInstance": false,
+        "editorOnly": false,
+        "tags": "",
+        "components": [
+          {
+            "type": "sprite",
+            "textureId": "textures/ground.png",
+            "region": {
+              "textureId": "",
+              "u": 0,
+              "v": 0,
+              "u2": 1,
+              "v2": 1,
+              "regionWidth": 1,
+              "regionHeight": 1,
+              "rotated": false
+            },
+            "color": -1,
+            "opacity": 1,
+            "flipX": false,
+            "flipY": false,
+            "shaderId": "sprite",
+            "materialId": "",
+            "blendMode": "NORMAL",
+            "sortOrder": 0,
+            "normalMapId": "",
+            "emission": 0,
+            "width": 200,
+            "height": 12,
+            "originX": 0.5,
+            "originY": 0.5,
+            "rotationDeg": 0,
+            "visible": true,
+            "useRegionSize": true
+          },
+          {
+            "type": "physics_body",
+            "bodyType": "STATIC",
+            "gravityScale": 1,
+            "fixedRotation": false,
+            "bullet": false,
+            "linearDamping": 0,
+            "angularDamping": 0,
+            "syncMode": "DYNAMIC",
+            "offsetX": 0,
+            "offsetY": 0,
+            "autoCreate": true,
+            "fixtures": [
+              {
+                "density": 1,
+                "friction": 0.4000000059604645,
+                "restitution": 0.10000000149011612,
+                "isSensor": false,
+                "categoryBits": 1,
+                "maskBits": 65535,
+                "groupIndex": 0,
+                "shape": {
+                  "type": "POLYGON",
+                  "radius": 0,
+                  "vertices": [
+                    {
+                      "x": -100,
+                      "y": -6
+                    },
+                    {
+                      "x": 100,
+                      "y": -6
+                    },
+                    {
+                      "x": 100,
+                      "y": 6
+                    },
+                    {
+                      "x": -100,
+                      "y": 6
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "transform": {
+          "x": 0,
+          "y": -6,
+          "rotationDeg": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "pivotX": 0,
+          "pivotY": 0
+        },
+        "children": []
+      },
+      {
+        "id": 3,
+        "name": "Player",
+        "active": true,
+        "layer": 0,
+        "prefabSource": "",
+        "prefabInstance": false,
+        "editorOnly": false,
+        "tags": "",
+        "components": [
+          {
+            "type": "sprite",
+            "textureId": "textures/hero.png",
+            "region": {
+              "textureId": "",
+              "u": 0,
+              "v": 0,
+              "u2": 1,
+              "v2": 1,
+              "regionWidth": 1,
+              "regionHeight": 1,
+              "rotated": false
+            },
+            "color": -1,
+            "opacity": 1,
+            "flipX": false,
+            "flipY": false,
+            "shaderId": "sprite",
+            "materialId": "",
+            "blendMode": "NORMAL",
+            "sortOrder": 0,
+            "normalMapId": "",
+            "emission": 0,
+            "width": 16,
+            "height": 16,
+            "originX": 0.5,
+            "originY": 0.5,
+            "rotationDeg": 0,
+            "visible": true,
+            "useRegionSize": true
+          },
+          {
+            "type": "physics_body",
+            "bodyType": "DYNAMIC",
+            "gravityScale": 1,
+            "fixedRotation": false,
+            "bullet": false,
+            "linearDamping": 0,
+            "angularDamping": 0,
+            "syncMode": "DYNAMIC",
+            "offsetX": 0,
+            "offsetY": 0,
+            "autoCreate": true,
+            "fixtures": [
+              {
+                "density": 1,
+                "friction": 0.4000000059604645,
+                "restitution": 0.20000000298023224,
+                "isSensor": false,
+                "categoryBits": 1,
+                "maskBits": 65535,
+                "groupIndex": 0,
+                "shape": {
+                  "type": "CIRCLE",
+                  "radius": 8,
+                  "vertices": []
+                }
+              }
+            ]
+          }
+        ],
+        "transform": {
+          "x": 0,
+          "y": 12,
+          "rotationDeg": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "pivotX": 0,
+          "pivotY": 0
+        },
+        "children": [
+          {
+            "id": 4,
+            "name": "Lamp",
+            "active": true,
+            "layer": 0,
+            "prefabSource": "",
+            "prefabInstance": false,
+            "editorOnly": false,
+            "tags": "",
+            "components": [
+              {
+                "type": "light",
+                "light": {
+                  "id": "lamp",
+                  "name": "Lamp",
+                  "type": "POINT",
+                  "x": 0,
+                  "y": 0,
+                  "color": -1,
+                  "intensity": 1,
+                  "range": 140,
+                  "angleDeg": 360,
+                  "innerAngleDeg": 30,
+                  "softness": 0.30000001192092896,
+                  "castShadows": true,
+                  "shadowIntensity": 0.75,
+                  "shadowOcclusion": 1,
+                  "normalMapEnabled": true,
+                  "flickerEnabled": false,
+                  "flickerSpeed": 8,
+                  "flickerAmount": 0.20000000298023224,
+                  "enabled": true,
+                  "layerMask": -1,
+                  "zIndex": 0,
+                  "falloff": 1
+                },
+                "followNode": true,
+                "offsetX": 0,
+                "offsetY": 0
+              }
+            ],
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "rotationDeg": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "pivotX": 0,
+              "pivotY": 0
+            },
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "instances": []
+  }
+}
