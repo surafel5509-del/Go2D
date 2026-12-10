@@ -104,6 +104,26 @@ jobs:
           path: ${{ runner.temp }}/gradle-build.log
           if-no-files-found: ignore
 
+      # Artifact/log downloads from this sandbox fail against the Azure blob
+      # backend, so on failure also publish the log through a git tag.
+      - name: Publish build log on failure
+        if: failure()
+        run: |
+          LOG="${RUNNER_TEMP}/gradle-build.log"
+          [ -f "$LOG" ] || exit 0
+          SHORT="android-${{ github.run_id }}-${{ github.run_attempt }}"
+          mkdir -p .ci-logs
+          cp "$LOG" ".ci-logs/${SHORT}.log"
+          grep -nE "^e: |error:|FAILURE:|What went wrong|Caused by:|Execution failed" \
+            "$LOG" | head -80 > ".ci-logs/${SHORT}.errors.txt" || true
+          git config user.name "arena-ci"
+          git config user.email "arena-ci@users.noreply.github.com"
+          git checkout --detach
+          git add .ci-logs
+          git commit -q -m "ci: android build log ${SHORT}"
+          git tag -f "ci-log-${SHORT}"
+          git push -f origin "ci-log-${SHORT}"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
