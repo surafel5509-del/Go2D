@@ -106,10 +106,10 @@ jobs:
         run: |
           if [ "${{ steps.apk.outcome }}" != "success" ]; then
             echo "::error::Gradle :app:assembleDebug failed"
-            grep -E "error:|^e: |FAILURE|What went wrong|Caused by|> Task .* FAILED|Execution failed" build/gradle-build.log \
-              | head -60 | while IFS= read -r line; do
-                  echo "::error::${line}"
-                done
+            echo "----- build log tail -----"
+            tail -n 120 build/gradle-build.log | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
             exit 1
           fi
           echo "Gradle build succeeded"
