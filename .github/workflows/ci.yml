@@ -107,7 +107,8 @@ jobs:
           if [ "${{ steps.apk.outcome }}" != "success" ]; then
             echo "::error::Gradle :app:assembleDebug failed"
             echo "----- build log (stack frames stripped) -----"
-            grep -vE "^[[:space:]]+at [a-zA-Z]" build/gradle-build.log | tail -n 100 | while IFS= read -r line; do
+            echo "::error::log_lines=$(grep -vE '^[[:space:]]+at [a-zA-Z]' build/gradle-build.log | wc -l)"
+            grep -vE "^[[:space:]]+at [a-zA-Z]" build/gradle-build.log | while IFS= read -r line; do
               echo "::error::${line}"
             done
             exit 1
