@@ -7,8 +7,11 @@
 # us verify the engine on machines without the Android SDK.
 #
 # Prerequisites (installed by tools/fetch-toolchain.sh into tools/local/):
-#   - JDK (java), kotlinc 2.5, kotlinx-coroutines / serialization jars,
-#     libgdx + ashley Java sources, android.jar
+#   - JDK (java), kotlinc 2.5, ECJ (java compiler for the bare JRE),
+#     kotlinx-coroutines / serialization jars, libgdx + ashley Java sources,
+#     android.jar
+# Java libraries (libgdx/box2d/ashley) are compiled once with ECJ into
+# tools/local/classes/ and reused as classpath for every Kotlin module.
 #
 # Usage: tools/local-build.sh [clean|build|test|check]
 # =============================================================================
@@ -30,11 +33,13 @@ SER_PLUGIN="$KLIB/kotlin-serialization-compiler-plugin.jar"
 KOTLIN_RUNTIME="$KLIB/kotlin-stdlib.jar:$KLIB/kotlin-reflect.jar"
 
 CP_CORE="$JARS/kotlinx-coroutines-core-jvm-1.9.0.jar:$JARS/kotlinx-serialization-core-jvm-1.7.3.jar:$JARS/kotlinx-serialization-json-jvm-1.7.3.jar"
-CP_GDX="$SRC/libgdx-1.12.1/gdx/src"
-CP_BOX2D="$SRC/libgdx-1.12.1/extensions/gdx-box2d/src"
-CP_ASHLEY="$SRC/ashley-1.7.4/ashley/src"
+CLASSES="$LOCAL/classes"
+CP_GDX="$CLASSES/gdx"
+CP_BOX2D="$CLASSES/box2d"
+CP_ASHLEY="$CLASSES/ashley"
 CP_ANDROID="$JARS/android.jar"
 CP_BACKEND_ANDROID="$SRC/libgdx-1.12.1/backends/gdx-backend-android/src"
+ECJ="$JARS/ecj.jar"
 
 log() { printf '\033[1;36m[go2d]\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m[go2d] ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
@@ -42,7 +47,40 @@ die() { printf '\033[1;31m[go2d] ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 check_env() {
   [ -x "$JAVA" ] || die "java not found at $JAVA (run tools/fetch-toolchain.sh)"
   [ -x "$KOTLINC" ] || die "kotlinc not found at $KOTLINC (run tools/fetch-toolchain.sh)"
+  [ -f "$ECJ" ] || die "ecj.jar not found at $ECJ (run tools/fetch-toolchain.sh)"
   [ -d "$SRC/libgdx-1.12.1/gdx/src" ] || die "libgdx sources missing (run tools/fetch-toolchain.sh)"
+}
+
+# compile_java_libs: compile libgdx/box2d/ashley to class dirs once (ECJ).
+# kotlinc cannot use raw .java source dirs as classpath, so the libraries are
+# pre-compiled to tools/local/classes/<lib> and reused across builds.
+compile_java_libs() {
+  local shim="$LOCAL/shim"
+  if [ ! -f "$CLASSES/gdx/.stamp" ]; then
+    log "java-lib gdx: compiling with ECJ -> classes/gdx"
+    mkdir -p "$CLASSES/gdx"
+    find "$SRC/libgdx-1.12.1/gdx/src" -name '*.java' > "$OUT/.gdx-files.txt"
+    if [ -d "$shim" ]; then find "$shim" -name '*.java' >> "$OUT/.gdx-files.txt"; fi
+    "$JAVA" -jar "$ECJ" -17 -nowarn -proc:none -encoding UTF-8 \
+      -d "$CLASSES/gdx" @"$OUT/.gdx-files.txt" || die "ecj: libgdx failed"
+    touch "$CLASSES/gdx/.stamp"
+  fi
+  if [ ! -f "$CLASSES/box2d/.stamp" ]; then
+    log "java-lib box2d: compiling with ECJ -> classes/box2d"
+    mkdir -p "$CLASSES/box2d"
+    find "$SRC/libgdx-1.12.1/extensions/gdx-box2d/gdx-box2d/src" -name '*.java' > "$OUT/.box2d-files.txt"
+    "$JAVA" -jar "$ECJ" -17 -nowarn -proc:none -encoding UTF-8 \
+      -cp "$CLASSES/gdx" -d "$CLASSES/box2d" @"$OUT/.box2d-files.txt" || die "ecj: gdx-box2d failed"
+    touch "$CLASSES/box2d/.stamp"
+  fi
+  if [ ! -f "$CLASSES/ashley/.stamp" ]; then
+    log "java-lib ashley: compiling with ECJ -> classes/ashley"
+    mkdir -p "$CLASSES/ashley"
+    find "$SRC/ashley-1.7.4/ashley/src" -name '*.java' > "$OUT/.ashley-files.txt"
+    "$JAVA" -jar "$ECJ" -17 -nowarn -proc:none -encoding UTF-8 \
+      -cp "$CLASSES/gdx" -d "$CLASSES/ashley" @"$OUT/.ashley-files.txt" || die "ecj: ashley failed"
+    touch "$CLASSES/ashley/.stamp"
+  fi
 }
 
 # compile_module <name> <output-dir> <classpath> <source-dir...>
@@ -99,6 +137,7 @@ cmd_clean() { rm -rf "$OUT"; log "cleaned $OUT"; }
 cmd_build() {
   check_env
   mkdir -p "$OUT"
+  compile_java_libs
   compile_module testkit "$OUT/testkit" "" \
     "$ROOT/testkit/src/main/kotlin"
   compile_module core "$OUT/core" "$CP_CORE:$OUT/testkit" \
@@ -125,6 +164,7 @@ cmd_test() {
   [ -d "$OUT/core" ] || cmd_build
   run_tests "$OUT/testkit" "" "io.go2d.testkit"
   run_tests "$OUT/core" "$CP_CORE:$OUT/testkit" "io.go2d.core"
+  run_tests "$OUT/render" "$CP_CORE:$OUT/core:$OUT/testkit:$CP_GDX" "io.go2d.render"
 }
 
 cmd_check() { cmd_build && cmd_test; }
