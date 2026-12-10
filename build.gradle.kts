@@ -5,9 +5,12 @@
 // editor. The JVM modules can be verified without an Android SDK by running
 // ./build-core.sh (see docs/BUILDING.md).
 
+// Only the Android plugin is declared here. The Kotlin plugins are applied by
+// the individual modules: declaring both `kotlin-jvm` and `kotlin-android` in
+// the root puts the Kotlin Gradle Plugin on the root classpath, and Gradle then
+// rejects the subproject request for `kotlin-android` with
+// "already on the classpath with an unknown version".
 plugins {
-    alias(libs.plugins.kotlin.jvm) apply false
-    alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.android.application) apply false
 }
 
