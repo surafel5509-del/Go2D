@@ -86,7 +86,12 @@ class PlayActivity : AppCompatActivity() {
         if (!repeated || type == InputEventType.KEY_UP) {
             inputState.onEvent(InputEvent(type, keyCode = engineCode, time = System.nanoTime() / 1_000_000_000f))
         }
-        if (type == InputEventType.KEY_DOWN) applyMovement()
+        if (type == InputEventType.KEY_DOWN) {
+            applyMovement()
+            // Edge state is consumed immediately; without this the jump action
+            // would stay "just pressed" for every later key event.
+            inputState.endFrame()
+        }
         return true
     }
 
