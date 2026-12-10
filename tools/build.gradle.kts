@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    application
 }
 
 kotlin {
@@ -19,8 +20,4 @@ dependencies {
 
 application {
     mainClass.set("com.go2d.tools.Go2DToolKt")
-}
-
-tasks.run {
-    standardInput = System.`in`
 }
