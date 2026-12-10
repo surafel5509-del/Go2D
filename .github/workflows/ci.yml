@@ -124,22 +124,18 @@ jobs:
           } > "$REPORT" 2>&1
           cat "$REPORT"
           if [ -n "$AAPT" ] && [ -n "$APK" ]; then
-            echo "::notice::apk=${APK}"
-            echo "::notice::$("$AAPT" dump badging "$APK" 2>/dev/null | head -1)"
-            echo "::notice::$("$AAPT" dump badging "$APK" 2>/dev/null | grep -m1 launchable-activity)"
-            echo "::notice::asset-entries=$(unzip -l "$APK" 2>/dev/null | grep -c 'assets/')"
-            echo "::notice::dex-entries=$(unzip -l "$APK" 2>/dev/null | grep -c '\.dex')"
-            "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml 2>/dev/null \
-              | grep -E "E: activity|android:name|android:exported" | head -16 \
-              | sed 's/^/::notice::/'
-
+            PKG_LINE=$("$AAPT" dump badging "$APK" 2>/dev/null | head -1)
+            LAUNCH_LINE=$("$AAPT" dump badging "$APK" 2>/dev/null | grep -m1 launchable-activity)
+            ASSETS=$(unzip -l "$APK" 2>/dev/null | grep -c 'assets/')
+            DEX=$(unzip -l "$APK" 2>/dev/null | grep -c '\.dex')
             # Confirm the rewritten renderer classes are inside the dex.
-            unzip -p "$APK" 'classes*.dex' 2>/dev/null | strings \
-              | grep -c "com/go2d/studio/render/GlDrawCallBinder" \
-              | sed 's/^/::notice::binder-class-hits=/'
-            unzip -p "$APK" 'classes*.dex' 2>/dev/null | strings \
-              | grep -c "com/go2d/studio/editor/EditorActivity" \
-              | sed 's/^/::notice::editor-activity-hits=/'
+            BINDER=$(unzip -p "$APK" 'classes*.dex' 2>/dev/null | strings \
+              | grep -c 'com/go2d/studio/render/GlDrawCallBinder')
+            EDITOR=$(unzip -p "$APK" 'classes*.dex' 2>/dev/null | strings \
+              | grep -c 'com/go2d/studio/editor/EditorActivity')
+            SUMMARY="apk=$(basename "$APK") ${PKG_LINE:0:80} | ${LAUNCH_LINE:0:80}"
+            echo "::notice::${SUMMARY}"
+            echo "::notice::assets=${ASSETS} dex=${DEX} binder-class-hits=${BINDER} editor-activity-hits=${EDITOR}"
           fi
 
       - name: Upload APK
