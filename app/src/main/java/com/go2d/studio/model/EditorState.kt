@@ -60,7 +60,6 @@ class EditorState {
     }
 
     var activeScene: Scene = scene
-        private set
     var activeRenderer: SceneRenderer = renderer
         private set
 
