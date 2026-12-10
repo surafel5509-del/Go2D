@@ -92,9 +92,9 @@ class SceneRenderer(
             }
             val tiles = node.getComponent<TileMapComponent>(TileMapComponent.TYPE)
             if (tiles != null && tiles.visible) {
-                val before = batch.drawCalls.size
+                val before = batch.pendingCount
                 tiles.tileMap.draw(batch, view, camera, enableCulling)
-                tileDraws += batch.drawCalls.size - before
+                tileDraws += batch.pendingCount - before
             }
         }
         scene.particleSystem.draw(batch)

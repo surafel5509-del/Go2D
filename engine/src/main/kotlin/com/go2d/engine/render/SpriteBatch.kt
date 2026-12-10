@@ -89,6 +89,9 @@ class SpriteBatch(val maxQuadsPerCall: Int = 4096) {
 
     val drawCalls: List<DrawCall> get() = calls.toList()
 
+    /** Number of draws queued in the current batch (not yet flushed). */
+    val pendingCount: Int get() = pending.size
+
     fun setSortEnabled(enabled: Boolean) { sortEnabled = enabled }
 
     fun begin() {
