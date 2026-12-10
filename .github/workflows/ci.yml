@@ -123,10 +123,21 @@ jobs:
             fi
           } > "$REPORT" 2>&1
           cat "$REPORT"
-          PKG=$(grep -m1 "^package:" "$REPORT" | sed "s/.*name='\([^']*\)'.*/\1/")
-          LAUNCH=$(grep -m1 "launchable-activity" "$REPORT" | sed "s/.*name='\([^']*\)'.*/\1/")
-          ASSETS=$(grep -c "assets/" "$REPORT")
-          echo "::notice::APK=${APK:-none} package=${PKG:-unknown} launcher=${LAUNCH:-unknown} asset-lines=${ASSETS}"
+          if [ -n "$AAPT" ] && [ -n "$APK" ]; then
+            echo "::notice::apk=${APK}"
+            echo "::notice::$("$AAPT" dump badging "$APK" 2>/dev/null | head -1)"
+            echo "::notice::$("$AAPT" dump badging "$APK" 2>/dev/null | grep -m1 launchable-activity)"
+            echo "::notice::asset-entries=$(unzip -l "$APK" 2>/dev/null | grep -c 'assets/')"
+            echo "::notice::dex-entries=$(unzip -l "$APK" 2>/dev/null | grep -c '\.dex')"
+            "$AAPT" dump xmltree "$APK" --file AndroidManifest.xml 2>/dev/null \
+              | grep -E "E: activity|A: android:name|A: android:exported" | head -12 \
+              | sed 's/^/::notice::/'
+
+            # Confirm the rewritten renderer classes are inside the dex.
+            unzip -p "$APK" classes.dex 2>/dev/null | strings \
+              | grep -c "com/go2d/studio/render/GlDrawCallBinder" \
+              | sed 's/^/::notice::binder-class-hits=/'
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

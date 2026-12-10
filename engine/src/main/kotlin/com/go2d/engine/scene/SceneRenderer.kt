@@ -117,8 +117,16 @@ class SceneRenderer(
         sprite.worldBounds(node, bounds)
         tint.set(sprite.color)
         tint.a *= sprite.opacity
+        // Scenes saved before region texture ids were populated still carry the
+        // texture on the component; make sure the batcher keys off it.
+        val region = sprite.region
+        val effectiveRegion = if (region.textureId.isEmpty() && sprite.textureId.isNotEmpty()) {
+            region.clone().also { it.textureId = sprite.textureId }
+        } else {
+            region
+        }
         batch.draw(
-            sprite.region,
+            effectiveRegion,
             bounds.left, bounds.top, bounds.width, bounds.height,
             rotationDeg = sprite.rotationDeg,
             originX = sprite.originX, originY = sprite.originY,

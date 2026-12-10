@@ -15,6 +15,7 @@ import com.go2d.engine.physics.FixtureDef
 import com.go2d.engine.physics.Shape
 import com.go2d.engine.render.Light2D
 import com.go2d.engine.render.LightType
+import com.go2d.engine.render.TextureRegion
 import com.go2d.engine.scene.LightComponent
 import com.go2d.engine.scene.PhysicsBodyComponent
 import com.go2d.engine.scene.Scene
@@ -90,14 +91,26 @@ fun generate(root: File): Int {
     scene.description = "Starter scene produced by the Go2D asset generator."
     scene.gravity.set(0f, -20f)
     val ground = scene.createNode("Ground")
-    ground.addComponent(SpriteComponent(textureId = "textures/ground.png", width = 200f, height = 12f))
+    ground.addComponent(
+        SpriteComponent(
+            textureId = "textures/ground.png",
+            region = TextureRegion.full("textures/ground.png", 200, 12),
+            width = 200f, height = 12f
+        )
+    )
     ground.addComponent(PhysicsBodyComponent().also { c ->
         c.bodyDef.type = BodyType.STATIC
         c.fixtureDefs.add(FixtureDef().also { it.shape = Shape.box(100f, 6f) })
     })
     ground.transform.position.set(0f, -6f)
     val player = scene.createNode("Player")
-    player.addComponent(SpriteComponent(textureId = "textures/hero.png", width = 16f, height = 16f))
+    player.addComponent(
+        SpriteComponent(
+            textureId = "textures/hero.png",
+            region = TextureRegion.full("textures/hero.png", 16, 16),
+            width = 16f, height = 16f
+        )
+    )
     player.addComponent(PhysicsBodyComponent().also { c ->
         c.bodyDef.type = BodyType.DYNAMIC
         c.fixtureDefs.add(FixtureDef().also {

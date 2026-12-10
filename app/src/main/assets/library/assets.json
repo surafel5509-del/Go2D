@@ -4,7 +4,7 @@
   "lastScan": 0,
   "entries": [
     {
-      "id": "2e4b86ff-ae86-4cc2-9b0f-9475b043ac58",
+      "id": "f059ffdd-0092-4b0b-9d45-0e704e6090f6",
       "name": "hero",
       "relativePath": "hero.png",
       "type": "SPRITE",
@@ -28,8 +28,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164803,
-      "modifiedAt": 1796937164803,
+      "importedAt": 1796938780843,
+      "modifiedAt": 1796938780843,
       "importerSettings": {},
       "dependencies": [],
       "width": 64,
@@ -44,7 +44,7 @@
       "notes": ""
     },
     {
-      "id": "a8a1b39f-c307-4be7-914b-adf7e41473b2",
+      "id": "cf6df751-da93-4f96-991a-a46a8f58a2c6",
       "name": "ground",
       "relativePath": "ground.png",
       "type": "SPRITE",
@@ -68,8 +68,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164808,
-      "modifiedAt": 1796937164808,
+      "importedAt": 1796938780848,
+      "modifiedAt": 1796938780848,
       "importerSettings": {},
       "dependencies": [],
       "width": 64,
@@ -84,7 +84,7 @@
       "notes": ""
     },
     {
-      "id": "6853388c-7a37-42b7-ad29-d39166200e92",
+      "id": "587d9279-9fdb-4914-9145-ed2b5cec37da",
       "name": "particles",
       "relativePath": "particles.png",
       "type": "SPRITE",
@@ -108,8 +108,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164809,
-      "modifiedAt": 1796937164809,
+      "importedAt": 1796938780850,
+      "modifiedAt": 1796938780850,
       "importerSettings": {},
       "dependencies": [],
       "width": 32,
@@ -124,7 +124,7 @@
       "notes": ""
     },
     {
-      "id": "2695f1e5-7778-4a96-b5a2-df7047d1523c",
+      "id": "7b0f000c-9d1a-4ba4-b65c-ac8a047618f9",
       "name": "blip",
       "relativePath": "blip.wav",
       "type": "AUDIO",
@@ -148,8 +148,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164814,
-      "modifiedAt": 1796937164814,
+      "importedAt": 1796938780854,
+      "modifiedAt": 1796938780854,
       "importerSettings": {},
       "dependencies": [],
       "width": 0,
@@ -164,7 +164,7 @@
       "notes": ""
     },
     {
-      "id": "600e3c21-aa8e-4982-bae8-8f677d372ab6",
+      "id": "8d8f53cb-9c06-4abc-8f50-5a55d97a2adb",
       "name": "jump",
       "relativePath": "jump.wav",
       "type": "AUDIO",
@@ -188,8 +188,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164815,
-      "modifiedAt": 1796937164815,
+      "importedAt": 1796938780859,
+      "modifiedAt": 1796938780859,
       "importerSettings": {},
       "dependencies": [],
       "width": 0,
@@ -204,7 +204,7 @@
       "notes": ""
     },
     {
-      "id": "8e09ef57-6c1c-4460-8570-55406d0c6ab5",
+      "id": "ebd4007b-6d24-4b42-b100-fa7b5b7299d3",
       "name": "pickup",
       "relativePath": "pickup.wav",
       "type": "AUDIO",
@@ -228,8 +228,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164817,
-      "modifiedAt": 1796937164817,
+      "importedAt": 1796938780862,
+      "modifiedAt": 1796938780862,
       "importerSettings": {},
       "dependencies": [],
       "width": 0,
@@ -244,7 +244,7 @@
       "notes": ""
     },
     {
-      "id": "f0927ad7-6a4d-4c4d-beeb-8ea607f67d8e",
+      "id": "15de9199-047c-44a5-ac4c-8685ab2dab7a",
       "name": "hit",
       "relativePath": "hit.wav",
       "type": "AUDIO",
@@ -268,8 +268,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164819,
-      "modifiedAt": 1796937164819,
+      "importedAt": 1796938780864,
+      "modifiedAt": 1796938780864,
       "importerSettings": {},
       "dependencies": [],
       "width": 0,
@@ -284,7 +284,7 @@
       "notes": ""
     },
     {
-      "id": "18fb46e4-15c7-4a64-a558-8f1a6f25866d",
+      "id": "c88ff72f-47bc-49f6-b9eb-5c8083daaa7b",
       "name": "ambient",
       "relativePath": "ambient.wav",
       "type": "AUDIO",
@@ -308,8 +308,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164840,
-      "modifiedAt": 1796937164840,
+      "importedAt": 1796938780884,
+      "modifiedAt": 1796938780884,
       "importerSettings": {},
       "dependencies": [],
       "width": 0,
@@ -324,7 +324,7 @@
       "notes": ""
     },
     {
-      "id": "221547a2-ac48-4f2b-925a-5b76450f1f2f",
+      "id": "1d5a681c-089d-4669-b6e4-a2afb80c5d5f",
       "name": "sample.go2d",
       "relativePath": "sample.go2d.scene",
       "type": "SCENE",
@@ -342,14 +342,14 @@
         "requiresAttribution": false,
         "source": ""
       },
-      "sizeBytes": 7377,
-      "hash": "0cbfa46c18ae698c5d8e65a03416b77947daf000a3c221fef3080f0041d311be",
+      "sizeBytes": 7418,
+      "hash": "bc04f99510865ce14bc5f7f05e40ef828a7135aaa14040e3128e30ec06e03334",
       "thumbnailPath": "",
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164845,
-      "modifiedAt": 1796937164845,
+      "importedAt": 1796938780890,
+      "modifiedAt": 1796938780890,
       "importerSettings": {},
       "dependencies": [],
       "width": 0,
@@ -364,7 +364,7 @@
       "notes": ""
     },
     {
-      "id": "bab18fa6-a816-408b-8256-898fb802d527",
+      "id": "4d1055e5-1dee-40be-bc07-f905eae0c5f9",
       "name": "counter.go2d",
       "relativePath": "counter.go2d.script",
       "type": "SCRIPT",
@@ -388,8 +388,8 @@
       "description": "",
       "author": "Go2D",
       "version": 1,
-      "importedAt": 1796937164847,
-      "modifiedAt": 1796937164847,
+      "importedAt": 1796938780891,
+      "modifiedAt": 1796938780891,
       "importerSettings": {},
       "dependencies": [],
       "width": 0,

@@ -59,13 +59,13 @@
             "type": "sprite",
             "textureId": "textures/ground.png",
             "region": {
-              "textureId": "",
+              "textureId": "textures/ground.png",
               "u": 0,
               "v": 0,
               "u2": 1,
               "v2": 1,
-              "regionWidth": 1,
-              "regionHeight": 1,
+              "regionWidth": 200,
+              "regionHeight": 12,
               "rotated": false
             },
             "color": -1,
@@ -158,13 +158,13 @@
             "type": "sprite",
             "textureId": "textures/hero.png",
             "region": {
-              "textureId": "",
+              "textureId": "textures/hero.png",
               "u": 0,
               "v": 0,
               "u2": 1,
               "v2": 1,
-              "regionWidth": 1,
-              "regionHeight": 1,
+              "regionWidth": 16,
+              "regionHeight": 16,
               "rotated": false
             },
             "color": -1,

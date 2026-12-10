@@ -61,8 +61,11 @@ class SpriteComponent(
     override val type: String get() = TYPE
 
     fun worldBounds(node: Node, out: Rect): Rect {
-        val w = if (useRegionSize && region.width > 0) region.width.toFloat() else width
-        val h = if (useRegionSize && region.height > 0) region.height.toFloat() else height
+        // A region only carries real dimensions when it points at a texture;
+        // untextured regions (regionWidth == 1) fall back to the component size.
+        val hasRegionSize = useRegionSize && region.textureId.isNotEmpty() && region.width > 0
+        val w = if (hasRegionSize) region.width.toFloat() else width
+        val h = if (hasRegionSize) region.height.toFloat() else height
         val pos = node.worldPosition(Vector2())
         val left = pos.x - w * originX
         val top = pos.y - h * originY
@@ -103,6 +106,11 @@ class SpriteComponent(
             val c = SpriteComponent()
             c.textureId = obj.str("textureId") ?: ""
             TextureRegion.deserialize(obj.obj("region"))?.let { c.region = it }
+            // Older scenes stored an empty textureId on the region; keep the
+            // batcher's texture key in sync with the component.
+            if (c.region.textureId.isEmpty() && c.textureId.isNotEmpty()) {
+                c.region.textureId = c.textureId
+            }
             obj.int("color")?.let { c.color = Color.fromArgb(it) }
             c.opacity = obj.num("opacity")?.toFloat() ?: 1f
             c.flipX = obj.bool("flipX") ?: false
