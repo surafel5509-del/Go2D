@@ -97,27 +97,63 @@ jobs:
         id: apk
         continue-on-error: true
         run: |
+          LOG="$RUNNER_TEMP/gradle-build.log"
+          echo "=== gradle :app:assembleDebug ===" > "$LOG"
           set -o pipefail
-          gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+          gradle --no-daemon --stacktrace :app:assembleDebug >> "$LOG" 2>&1
+          echo "exit=$?"
+
+      - name: Publish build log to a check run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_SHA: ${{ github.sha }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          LOG="$RUNNER_TEMP/gradle-build.log"
+          python3 - "$LOG" "$GH_SHA" "$GH_REPO" <<'PY' > "$RUNNER_TEMP/checkrun.json"
+          import json, sys, os
+          log_path, sha, repo = sys.argv[1], sys.argv[2], sys.argv[3]
+          try:
+              log = open(log_path, encoding="utf-8", errors="replace").read()
+          except Exception as exc:
+              log = "(no build log: %s)" % exc
+          lines = [l for l in log.splitlines() if not l.lstrip().startswith("at ")]
+          body = "\n".join(lines)
+          if len(body) > 55000:
+              body = body[:55000] + "\n... (truncated)"
+          payload = {
+              "name": "gradle-build-log",
+              "head_sha": sha,
+              "status": "completed",
+              "conclusion": "neutral",
+              "output": {
+                  "title": "Gradle build log",
+                  "summary": "Build log (stack frames stripped)\n\n```\n" + body + "\n```",
+              },
+          }
+          print(json.dumps(payload))
+          PY
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GH_REPO/check-runs" \
+            --data-binary @"$RUNNER_TEMP/checkrun.json" \
+            -o "$RUNNER_TEMP/checkrun-response.json" \
+            -w "check-run http=%{http_code}\n" || true
+          cat "$RUNNER_TEMP/checkrun-response.json" | head -c 300 || true
+          echo
 
       - name: Report build result
         if: always()
         run: |
-          if [ "${{ steps.apk.outcome }}" != "success" ]; then
-            echo "::error::Gradle :app:assembleDebug failed"
-            echo "----- build log (stack frames stripped, single annotation) -----"
-            LOG="$RUNNER_TEMP/gradle-build.log"
-            if [ ! -f "$LOG" ]; then
-              echo "::error::BUILDLOG missing at $LOG"
-              ls -la "$RUNNER_TEMP" || true
-              exit 1
-            fi
-            MSG=$(grep -vE "^[[:space:]]+at [a-zA-Z]" "$LOG" | head -200 \
-              | sed -e 's/%/%25/g' -e 's/$/%0A/')
-            echo "::error::BUILDLOG ${MSG}"
-            exit 1
+          if [ "${{ steps.apk.outcome }}" = "success" ]; then
+            echo "Gradle build succeeded"
+            exit 0
           fi
-          echo "Gradle build succeeded"
+          echo "::error::Gradle :app:assembleDebug failed (see the 'gradle-build-log' check run for the full log)"
+          exit 1
 
       - name: Upload APK
         if: steps.apk.outcome == 'success'
