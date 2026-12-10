@@ -104,45 +104,29 @@ jobs:
           path: ${{ runner.temp }}/gradle-build.log
           if-no-files-found: ignore
 
+      # Artifact downloads from this sandbox fail against the Azure blob
+      # backend, so surface a compact APK summary as a check annotation.
       - name: Inspect APK
         if: always()
         run: |
           APK=$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)
+          REPORT="${RUNNER_TEMP}/apk-report.txt"
           {
             echo "APK: ${APK:-none}"
             ls -l "${APK:-/dev/null}" 2>/dev/null || true
             if [ -n "$AAPT" ] && [ -n "$APK" ]; then
               echo "--- badging ---"
-              "$AAPT" dump badging "$APK" 2>/dev/null | head -25 || true
-              echo "--- package contents ---"
-              unzip -l "$APK" 2>/dev/null | grep -E "assets/|\.dex|AndroidManifest" | head -40 || true
+              "$AAPT" dump badging "$APK" 2>/dev/null | head -20 || true
+              echo "--- bundled assets ---"
+              unzip -l "$APK" 2>/dev/null | grep -E "assets/(textures|scenes|library)/" | head -20 || true
             fi
-          } > "${RUNNER_TEMP}/apk-report.txt" 2>&1
-          cat "${RUNNER_TEMP}/apk-report.txt"
-
-      # Artifact/log downloads from this sandbox fail against the Azure blob
-      # backend, so publish the log and APK report through a git tag.
-      - name: Publish build report
-        if: always()
-        run: |
-          SHORT="android-${{ github.run_id }}-${{ github.run_attempt }}"
-          mkdir -p .ci-logs
-          for f in "${RUNNER_TEMP}/gradle-build.log" "${RUNNER_TEMP}/apk-report.txt"; do
-            [ -f "$f" ] && cp "$f" ".ci-logs/${SHORT}-$(basename "$f")"
-          done
-          LOG="${RUNNER_TEMP}/gradle-build.log"
-          if [ -f "$LOG" ]; then
-            grep -nE "^e: |error:|FAILURE:|What went wrong|Caused by:|Execution failed" \
-              "$LOG" | head -80 > ".ci-logs/${SHORT}-errors.txt" || true
-          fi
-          git config user.name "arena-ci"
-          git config user.email "arena-ci@users.noreply.github.com"
-          git checkout --detach
-          git add .ci-logs
-          git commit -q -m "ci: android build report ${SHORT}"
-          git tag -f "ci-log-${SHORT}"
-          git push -f origin "ci-log-${SHORT}"
+          } > "$REPORT" 2>&1
+          cat "$REPORT"
+          PKG=$(grep -m1 "^package:" "$REPORT" | sed "s/.*name='\([^']*\)'.*/\1/")
+          LAUNCH=$(grep -m1 "launchable-activity" "$REPORT" | sed "s/.*name='\([^']*\)'.*/\1/")
+          ASSETS=$(grep -c "assets/" "$REPORT")
+          echo "::notice::APK=${APK:-none} package=${PKG:-unknown} launcher=${LAUNCH:-unknown} asset-lines=${ASSETS}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
