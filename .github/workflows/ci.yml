@@ -97,9 +97,8 @@ jobs:
         id: apk
         continue-on-error: true
         run: |
-          mkdir -p build
           set -o pipefail
-          gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee build/gradle-build.log
+          gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
 
       - name: Report build result
         if: always()
@@ -107,7 +106,13 @@ jobs:
           if [ "${{ steps.apk.outcome }}" != "success" ]; then
             echo "::error::Gradle :app:assembleDebug failed"
             echo "----- build log (stack frames stripped, single annotation) -----"
-            MSG=$(grep -vE "^[[:space:]]+at [a-zA-Z]" build/gradle-build.log | head -200 \
+            LOG="$RUNNER_TEMP/gradle-build.log"
+            if [ ! -f "$LOG" ]; then
+              echo "::error::BUILDLOG missing at $LOG"
+              ls -la "$RUNNER_TEMP" || true
+              exit 1
+            fi
+            MSG=$(grep -vE "^[[:space:]]+at [a-zA-Z]" "$LOG" | head -200 \
               | sed -e 's/%/%25/g' -e 's/$/%0A/')
             echo "::error::BUILDLOG ${MSG}"
             exit 1
