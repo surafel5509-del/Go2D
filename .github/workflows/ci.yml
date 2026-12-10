@@ -51,6 +51,9 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Android APK build: assembles the :app debug APK.
+  # The ubuntu-latest runner image already ships the Android SDK
+  # (ANDROID_HOME=/usr/local/lib/android/sdk) with platforms;android-35 and
+  # build-tools;35.0.0, so no SDK download is needed.
   # ---------------------------------------------------------------------------
   android-apk:
     name: Build debug APK
@@ -66,12 +69,22 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          echo "--- platforms ---"; ls "$ANDROID_HOME/platforms" 2>/dev/null || true
+          echo "--- build-tools ---"; ls "$ANDROID_HOME/build-tools" 2>/dev/null || true
+          SDKM=""
+          for p in "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+                   "$ANDROID_HOME/cmdline-tools/12.0/bin/sdkmanager" \
+                   "$ANDROID_HOME/cmdline-tools/bin/sdkmanager"; do
+            if [ -x "$p" ]; then SDKM="$p"; break; fi
+          done
+          echo "sdkmanager=$SDKM"
+          if [ -n "$SDKM" ]; then
+            yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+            "$SDKM" --install "platforms;android-35" "build-tools;35.0.0" >/dev/null 2>&1 || true
+          fi
 
       - name: Install Gradle 8.10.2
         run: |
@@ -81,11 +94,28 @@ jobs:
           gradle --version
 
       - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
-        env:
-          JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+        id: apk
+        continue-on-error: true
+        run: |
+          mkdir -p build
+          set -o pipefail
+          gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee build/gradle-build.log
+
+      - name: Report build result
+        if: always()
+        run: |
+          if [ "${{ steps.apk.outcome }}" != "success" ]; then
+            echo "::error::Gradle :app:assembleDebug failed"
+            grep -E "error:|^e: |FAILURE|What went wrong|Caused by|> Task .* FAILED|Execution failed" build/gradle-build.log \
+              | head -60 | while IFS= read -r line; do
+                  echo "::error::${line}"
+                done
+            exit 1
+          fi
+          echo "Gradle build succeeded"
 
       - name: Upload APK
+        if: steps.apk.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: go2d-debug-apk
